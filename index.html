@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz App - DISHANT S/O JOGINDER SINGH</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+      align-self: flex-start;
+    }
+    .brand {
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
+    .brand p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #0f172a; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .question { font-size: 1.15rem; font-weight: 600; margin-bottom: 14px; }
+    .options { display: grid; gap: 10px; }
+    .option {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .option.correct { background: rgba(34,197,94,0.25); border-color: var(--accent-2); }
+    .option.wrong { background: rgba(239,68,68,0.25); border-color: var(--danger); }
+    .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .btn {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.secondary { background: rgba(255,255,255,0.12); color: var(--text); }
+    .cert {
+      border: 2px dashed var(--accent);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      background: rgba(15,23,42,0.6);
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #0f172a;
+      color: var(--text);
+    }
+    .q-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.05);
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="brand">
+      <h1>महा-क्विज़ ऐप</h1>
+      <p>DISHANT S/O JOGINDER SINGH</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabQuiz" onclick="switchTab('quiz')">क्विज़ खेलें</button>
+      <button class="tab-btn" id="tabAdmin" onclick="switchTab('admin')">प्रश्न जोड़ें</button>
+    </div>
+
+    <div id="quizView">
+      <div id="startBox">
+        <label>अपना नाम लिखें (सर्टिफिकेट के लिए):</label>
+        <input type="text" id="playerName" placeholder="उदा. Dishant" />
+        <button class="btn" onclick="startQuiz()">क्विज़ शुरू करें</button>
+      </div>
+
+      <div id="playBox" class="hidden">
+        <div class="meta">
+          <span id="qCount">प्रश्न 1/10</span>
+          <span id="timer">समय: 15s</span>
+          <span id="scoreText">स्कोर: 0</span>
+        </div>
+        <div class="question" id="questionText"></div>
+        <div class="options" id="optionsBox"></div>
+        <div class="actions">
+          <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>अगला प्रश्न</button>
+        </div>
+      </div>
+
+      <div id="resultBox" class="hidden">
+        <div class="cert">
+          <h2>प्रमाण-पत्र / Score Card</h2>
+          <p>नाम: <strong id="certName"></strong></p>
+          <p>ब्रांड: <strong>DISHANT S/O JOGINDER SINGH</strong></p>
+          <p>कुल स्कोर: <strong id="certScore"></strong></p>
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="window.print()">प्रिंट / PDF सेव करें</button>
+          <button class="btn secondary" onclick="resetQuiz()">दोबारा खेलें</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="adminView" class="hidden">
+      <h3>नया प्रश्न जोड़ें</h3>
+      <input type="text" id="newQ" placeholder="प्रश्न लिखें" />
+      <input type="text" id="opt0" placeholder="विकल्प 1" />
+      <input type="text" id="opt1" placeholder="विकल्प 2" />
+      <input type="text" id="opt2" placeholder="विकल्प 3" />
+      <input type="text" id="opt3" placeholder="विकल्प 4" />
+      <select id="correctIdx">
+        <option value="0">सही उत्तर: विकल्प 1</option>
+        <option value="1">सही उत्तर: विकल्प 2</option>
+        <option value="2">सही उत्तर: विकल्प 3</option>
+        <option value="3">सही उत्तर: विकल्प 4</option>
+      </select>
+      <div class="actions">
+        <button class="btn" onclick="addQuestion()">सेव करें</button>
+        <button class="btn secondary" onclick="restoreDefault()">डिफ़ॉल्ट प्रश्न रीसेट करें</button>
+      </div>
+      <h3 style="margin-top:20px;">मौजूदा प्रश्न (<span id="adminCount">0</span>)</h3>
+      <div id="adminList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "dishant_quiz_questions_v1";
+    const defaultQuestions = [
+      { q: "भारत की राजधानी क्या है?", opts: ["मुंबई", "नई दिल्ली", "कोलकाता", "चेन्नई"], ans: 1 },
+      { q: "हरियाणा की राजधानी कौन-सी है?", opts: ["चंडीगढ़", "गुरुग्राम", "पानीपत", "हिसार"], ans: 0 },
+      { q: "सौरमंडल का सबसे बड़ा ग्रह कौन-सा है?", opts: ["मंगल", "बुध", "बृहस्पति", "शनि"], ans: 2 },
+      { q: "संविधान दिवस कब मनाया जाता है?", opts: ["15 अगस्त", "26 जनवरी", "26 नवंबर", "2 अक्टूबर"], ans: 2 },
+      { q: "HTML का पूरा नाम क्या है?", opts: ["Hyper Text Markup Language", "High Transfer Mail Link", "Home Tool Markup Language", "Hyperlink Text Mode"], ans: 0 },
+      { q: "पानी का रासायनिक सूत्र क्या है?", opts: ["CO2", "H2O", "O2", "NaCl"], ans: 1 },
+      { q: "भारत का राष्ट्रीय पक्षी कौन-सा है?", opts: ["तोता", "कबूतर", "मोर", "चमगादड़"], ans: 2 },
+      { q: "1 किलोबाइट (KB) में कितने बाइट होते हैं?", opts: ["100", "512", "1024", "2048"], ans: 2 },
+      { q: "रंगों का त्योहार किसे कहा जाता है?", opts: ["दीवाली", "होली", "ईद", "पोंगल"], ans: 1 },
+      { q: "कंप्यूटर का मस्तिष्क किसे कहा जाता है?", opts: ["RAM", "CPU", "Mouse", "Monitor"], ans: 1 }
+    ];
+
+    let questions = loadQuestions();
+    let idx = 0, score = 0, timeLeft = 15, timerId = null, answered = false;
+
+    function loadQuestions() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return Array.isArray(saved) && saved.length ? saved : [...defaultQuestions];
+      } catch {
+        return [...defaultQuestions];
+      }
+    }
+
+    function saveQuestions() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+      renderAdminList();
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabQuiz").classList.toggle("active", tab === "quiz");
+      document.getElementById("tabAdmin").classList.toggle("active", tab === "admin");
+      document.getElementById("quizView").classList.toggle("hidden", tab !== "quiz");
+      document.getElementById("adminView").classList.toggle("hidden", tab !== "admin");
+      if (tab === "admin") renderAdminList();
+    }
+
+    function startQuiz() {
+      if (!questions.length) return alert("कम से कम 1 प्रश्न जोड़ें।");
+      idx = 0; score = 0;
+      document.getElementById("startBox").classList.add("hidden");
+      document.getElementById("resultBox").classList.add("hidden");
+      document.getElementById("playBox").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearInterval(timerId);
+      answered = false;
+      timeLeft = 15;
+      const item = questions[idx];
+      document.getElementById("qCount").textContent = `प्रश्न ${idx + 1}/${questions.length}`;
+      document.getElementById("scoreText").textContent = `स्कोर: ${score}`;
+      document.getElementById("timer").textContent = `समय: ${timeLeft}s`;
+      document.getElementById("questionText").textContent = item.q;
+      document.getElementById("nextBtn").disabled = true;
+
+      const box = document.getElementById("optionsBox");
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(i, btn);
+        box.appendChild(btn);
+      });
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").textContent = `समय: ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          answered = true;
+          highlightCorrect();
+          document.getElementById("nextBtn").disabled = false;
+        }
+      }, 1000);
+    }
+
+    function highlightCorrect() {
+      const correct = questions[idx].ans;
+      const btns = document.querySelectorAll("#optionsBox .option");
+      if (btns[correct]) btns[correct].classList.add("correct");
+    }
+
+    function selectAnswer(i, btn) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timerId);
+      const correct = questions[idx].ans;
+      const btns = document.querySelectorAll("#optionsBox .option");
+      if (i === correct) {
+        btn.classList.add("correct");
+        score++;
+      } else {
+        btn.classList.add("wrong");
+        if (btns[correct]) btns[correct].classList.add("correct");
+      }
+      document.getElementById("scoreText").textContent = `स्कोर: ${score}`;
+      document.getElementById("nextBtn").disabled = false;
+    }
+
+    function nextQuestion() {
+      idx++;
+      if (idx < questions.length) renderQuestion();
+      else showResult();
+    }
+
+    function showResult() {
+      clearInterval(timerId);
+      document.getElementById("playBox").classList.add("hidden");
+      document.getElementById("resultBox").classList.remove("hidden");
+      const name = document.getElementById("playerName").value.trim() || "खिलाड़ी";
+      document.getElementById("certName").textContent = name;
+      document.getElementById("certScore").textContent = `${score} / ${questions.length}`;
+    }
+
+    function resetQuiz() {
+      document.getElementById("resultBox").classList.add("hidden");
+      document.getElementById("startBox").classList.remove("hidden");
+    }
+
+    function addQuestion() {
+      const q = document.getElementById("newQ").value.trim();
+      const opts = [0,1,2,3].map(n => document.getElementById("opt" + n).value.trim());
+      const ans = Number(document.getElementById("correctIdx").value);
+      if (!q || opts.some(o => !o)) return alert("प्रश्न और चारों विकल्प भरें।");
+      questions.push({ q, opts, ans });
+      saveQuestions();
+      document.getElementById("newQ").value = "";
+      [0,1,2,3].forEach(n => document.getElementById("opt" + n).value = "");
+    }
+
+    function deleteQuestion(i) {
+      questions.splice(i, 1);
+      saveQuestions();
+    }
+
+    function restoreDefault() {
+      questions = [...defaultQuestions];
+      saveQuestions();
+    }
+
+    function renderAdminList() {
+      document.getElementById("adminCount").textContent = questions.length;
+      const list = document.getElementById("adminList");
+      list.innerHTML = questions.map((item, i) => `
+        <div class="q-item">
+          <span>${i + 1}. ${item.q}</span>
+          <button class="btn secondary" onclick="deleteQuestion(${i})">हटाएं</button>
+        </div>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
